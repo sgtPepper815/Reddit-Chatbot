@@ -11,7 +11,7 @@
 int main()
 {
 	// DATA
-	auto data = DataLoader::loadData(R"(data\comments.txt)");
+	const auto data = DataLoader::loadData(R"(data\comments.txt)");
 
 	if (data.empty())
 	{
@@ -31,6 +31,13 @@ int main()
 		std::cout << "ID: " << i << " Token: " << tokenizer.idToToken[i] << std::endl;
 	}
 	// /TOKENIZE
+	const std::string toBeEncoded = "I was riding.";
+	std::vector<int> encoded = tokenizer.encode(toBeEncoded);
+
+	std::cout << "To be encoded: " << toBeEncoded << std::endl;
+	std::string decoded = tokenizer.decode(encoded);
+	std::cout << decoded << std::endl;
+
 	exit(1);
 
 	const std::vector<const char*> vocabulary =

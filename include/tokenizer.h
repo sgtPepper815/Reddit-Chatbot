@@ -16,6 +16,9 @@ public:
 	size_t getVocabSize() const { return tokenToId.size(); }
 	const std::vector<std::string> getVocabulary() const;
 
+	std::vector<int> encode(const std::string& text);
+	std::string decode(const std::vector<int>& ids) const;
+
 private:
 	void addToken(const std::string& token);
 	void initSpecialTokens();

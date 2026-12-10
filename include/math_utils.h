@@ -11,9 +11,9 @@ namespace MathUtils
 		std::vector<float> result;
 		result.resize(N);
 
-		for (int i = 0; i < N; i++)
+		for (size_t i = 0; i < N; i++)
 		{
-			for (int j = 0; j < weights[0].size(); j++)
+			for (size_t j = 0; j < weights[0].size(); j++)
 			{
 				result[i] += input[j] * weights[i][j];
 			}
@@ -30,13 +30,13 @@ namespace MathUtils
 		float sum = 0;
 		result.resize(N);
 
-		for (int i = 0; i < N; i++)
+		for (size_t i = 0; i < N; i++)
 		{
 			result[i] = std::exp(logits[i]);
 			sum += result[i];
 		}
 
-		for (int i = 0; i < N; i++)
+		for (size_t i = 0; i < N; i++)
 		{
 			result[i] = result[i] / sum;
 		}
@@ -104,9 +104,9 @@ namespace MathUtils
 	{
 		size_t N = weights.size();
 
-		for (int i = 0; i < N; i++)
+		for (size_t i = 0; i < N; i++)
 		{
-			for (int j = 0; j < weights[i].size(); j++)
+			for (size_t j = 0; j < weights[i].size(); j++)
 			{
 				weights[i][j] = weights[i][j] - gradientMatrix[i][j] * learningRate;
 			}
