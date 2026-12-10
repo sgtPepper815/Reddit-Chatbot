@@ -26,12 +26,12 @@ int main()
 	tokenizer.buildVocabulary(data);
 	std::cout << "Vocabulary size: " << tokenizer.getVocabSize() << std::endl;
 
-	for (int i = 0; i < 20; ++i)
+	for (int i = 0; i < 100; ++i)
 	{
 		std::cout << "ID: " << i << " Token: " << tokenizer.idToToken[i] << std::endl;
 	}
 	// /TOKENIZE
-	const std::string toBeEncoded = "I was riding.";
+	const std::string toBeEncoded = "hermanmo me no gustas tu.";
 	std::vector<int> encoded = tokenizer.encode(toBeEncoded);
 
 	std::cout << "To be encoded: " << toBeEncoded << std::endl;

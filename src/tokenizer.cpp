@@ -45,6 +45,8 @@ std::vector<std::string> Tokenizer::tokenize(const std::string& text)
 
 void Tokenizer::buildVocabulary(const std::vector<std::string>& comments)
 {
+	tokenToId.clear();
+	idToToken.clear();
 	initSpecialTokens(); // Initialize special tokens before building the vocabulary
 
 	for (const auto& comment : comments)
@@ -90,16 +92,21 @@ std::vector<int> Tokenizer::encode(const std::string& text)
 std::string Tokenizer::decode(const std::vector<int>& ids) const
 {
 	std::string decoded;
+	std::string previousToken;
 
 	for (int id : ids)
 	{
-		const std::string token = idToToken.at(id);
-		if (!ispunct(static_cast<unsigned char>(token[0])) && !decoded.empty())
+
+		const std::string& token = idToToken.at(id);
+		bool isPunctuation = token.size() == 1 &&
+			std::ispunct(static_cast<unsigned char>(token[0]));
+		if (!isPunctuation && !decoded.empty() && previousToken != "'")
 		{
 			decoded.append(" ");
 		}
 
 		decoded.append(token);
+		previousToken = token;
 	}
 
 	return decoded;
