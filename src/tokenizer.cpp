@@ -47,16 +47,11 @@ void Tokenizer::buildVocabulary(const std::vector<std::string>& comments)
 {
 	tokenToId.clear();
 	idToToken.clear();
-	initSpecialTokens(); // Initialize special tokens before building the vocabulary
+	initSpecialTokens();
 
 	for (const auto& comment : comments)
-	{
-		auto tokens = tokenize(comment);
-		for (const auto& token : tokens)
-		{
+		for (const auto& token : tokenize(comment))
 			addToken(token);
-		}
-	}
 }
 
 const std::vector<std::string> Tokenizer::getVocabulary() const
@@ -67,7 +62,7 @@ const std::vector<std::string> Tokenizer::getVocabulary() const
 std::vector<int> Tokenizer::encode(const std::string& text)
 {
 	std::vector<int> encodedTokens;
-	auto tokenizedText = tokenize(text);
+	const auto tokenizedText = tokenize(text);
 
 	for (const auto& token : tokenizedText)
 	{
@@ -113,19 +108,17 @@ std::string Tokenizer::decode(const std::vector<int>& ids) const
 
 void Tokenizer::addToken(const std::string& token)
 {
-	if (!tokenToId.contains(token)) // we only add the token if it doesn't already exist in the map
+	auto [it, inserted] = tokenToId.try_emplace(token, tokenToId.size());
+	if (inserted)
 	{
-		// we set the id to the current size of idToToken, which will be the next available index
-		int id = static_cast<int>(idToToken.size());
-		tokenToId[token] = id;
 		idToToken.push_back(token);
 	}
 }
 
 void Tokenizer::initSpecialTokens()
 {
-	addToken("<PAD>"); // Padding token
-	addToken("<UNK>"); // Unknown token
-	addToken("<BOS>"); // Beginning of sequence token
-	addToken("<EOS>"); // End of sequence token
+	for (auto name : SpecialTokens::NAMES)
+	{
+		addToken(std::string(name));
+	}
 }
