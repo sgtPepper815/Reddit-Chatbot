@@ -13,7 +13,7 @@ add_executable(RedditChatter
 
     "include/math_utils.h"
     "include/tokenizer.h"
-)
+    "include/dataset.h" "include/pch.h" "src/dataset.cpp")
 
 if(MSVC)
     target_compile_options(RedditChatter PRIVATE /W4)

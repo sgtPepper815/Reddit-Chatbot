@@ -1,8 +1,5 @@
 #pragma once
-
-#include <fstream>
-#include <string>
-#include <vector>
+#include "pch.h"
 
 namespace DataLoader
 {

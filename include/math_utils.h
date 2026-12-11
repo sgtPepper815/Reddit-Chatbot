@@ -1,6 +1,5 @@
 #pragma once
-#include <vector>
-#include <cmath>
+#include "pch.h"
 
 namespace MathUtils
 {

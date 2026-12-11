@@ -96,7 +96,6 @@ std::string Tokenizer::decode(const std::vector<int>& ids) const
 
 	for (int id : ids)
 	{
-
 		const std::string& token = idToToken.at(id);
 		bool isPunctuation = token.size() == 1 &&
 			std::ispunct(static_cast<unsigned char>(token[0]));

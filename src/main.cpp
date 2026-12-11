@@ -1,11 +1,8 @@
-#include <iostream>
-#include <vector>
-#include <cmath>
-#include <stdexcept>
-
+#include <pch.h>
 #include <data_loader.h>
 #include <math_utils.h>
 #include <tokenizer.h>
+#include <dataset.h>
 
 
 int main()
@@ -26,19 +23,24 @@ int main()
 	tokenizer.buildVocabulary(data);
 	std::cout << "Vocabulary size: " << tokenizer.getVocabSize() << std::endl;
 
-	for (int i = 0; i < 100; ++i)
+	/*for (int i = 0; i < 100; ++i)
 	{
 		std::cout << "ID: " << i << " Token: " << tokenizer.idToToken[i] << std::endl;
-	}
+	}*/
 	// /TOKENIZE
 	const std::string toBeEncoded = "hermanmo me no gustas tu.";
 	std::vector<int> encoded = tokenizer.encode(toBeEncoded);
 
+	Dataset dataset;
+	auto samples = dataset.buildDataset(data, tokenizer, 4);
+
+	std::cout << samples.size() << std::endl;
+
+	exit(1);
 	std::cout << "To be encoded: " << toBeEncoded << std::endl;
 	std::string decoded = tokenizer.decode(encoded);
 	std::cout << decoded << std::endl;
 
-	exit(1);
 
 	const std::vector<const char*> vocabulary =
 	{
