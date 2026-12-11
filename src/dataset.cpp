@@ -2,12 +2,35 @@
 #include <dataset.h>
 #include <tokenizer.h>
 
+namespace
+{
+	constexpr int BOS_ID = 2; // Begin of sequence token ID
+	constexpr int EOS_ID = 3; // End of sequence token ID
+	constexpr int PAD_ID = 0; // Padding token ID
+
+	void appendSamples(std::span<const int> tokens, size_t contextSize, std::vector<TrainingSample>& out)
+	{
+		for (size_t i = 0; i + contextSize < tokens.size(); i++)
+		{
+			auto window = tokens.subspan(i, contextSize);
+			TrainingSample& sample = out.emplace_back();
+			sample.input.assign(window.begin(), window.end());
+			sample.target = tokens[i + contextSize];
+		}
+	}
+
+	void validateContextSize(size_t contextSize)
+	{
+		if (contextSize == 0)
+		{
+			throw std::invalid_argument("Context size must be greater than 0.");
+		}
+	}
+}
+
 std::vector<TrainingSample> Dataset::createSamples(const std::vector<int>& encodedTokens, size_t contextSize)
 {
-	if (contextSize == 0)
-	{
-		throw std::invalid_argument("Context size must be greater than 0.");
-	}
+	validateContextSize(contextSize);
 
 	std::vector<TrainingSample> samples;
 	size_t windowCount = encodedTokens.size() > contextSize
@@ -16,37 +39,28 @@ std::vector<TrainingSample> Dataset::createSamples(const std::vector<int>& encod
 
 	samples.reserve(windowCount);
 
-	for (size_t i = 0; i < windowCount; i++)
-	{
-		std::vector<int> window(
-			encodedTokens.begin() + i,
-			encodedTokens.begin() + (contextSize + i)
-		);
-		TrainingSample sample;
-		sample.input = std::move(window);
-		sample.target = encodedTokens.at(contextSize + i);
-		samples.push_back(std::move(sample));
-	}
-
+	appendSamples(encodedTokens, contextSize, samples);
 	return samples;
 }
 
 std::vector<TrainingSample> Dataset::buildDataset(const std::vector<std::string>& comments, Tokenizer& tokenizer, size_t contextSize)
 {
+	validateContextSize(contextSize);
+
 	std::vector<TrainingSample> result;
+	std::vector<int> tokens;
 
 	for (auto& comment : comments)
 	{
-		std::vector<int> encoded = tokenizer.encode(comment);
-		encoded.insert(encoded.begin(), 2); // add BOS (begin of sequence)
-		encoded.push_back(3); // add EOS (end of sequence)
-		std::vector<TrainingSample> samples = createSamples(encoded, contextSize);
+		const auto encoded = tokenizer.encode(comment);
 		
-		for (auto& s : samples)
-		{
-			result.push_back(std::move(s));
-		}
+		tokens.clear();
+		tokens.resize(contextSize - 1, PAD_ID); // add padding to the beginning of the sequence
+		tokens.push_back(BOS_ID);
+		tokens.insert(tokens.end(), encoded.begin(), encoded.end());
+		tokens.push_back(EOS_ID);
 		
+		appendSamples(tokens, contextSize, result);
 	}
 
 	return result;

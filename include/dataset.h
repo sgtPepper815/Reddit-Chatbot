@@ -13,7 +13,7 @@ class Dataset
 {
 public:
 	std::vector<TrainingSample> createSamples(const std::vector<int>& encodedTokens, size_t contextSize);
-	std::vector<TrainingSample> Dataset::buildDataset(
+	std::vector<TrainingSample> buildDataset(
 		const std::vector<std::string>& comments,
 		Tokenizer& tokenizer,
 		size_t contextSize

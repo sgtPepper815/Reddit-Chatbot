@@ -36,6 +36,16 @@ int main()
 
 	std::cout << samples.size() << std::endl;
 
+	for (int i = 0; i < 10; ++i)
+	{
+		std::cout << "Sample " << i << ": ";
+		for (int tokenId : samples[i].input)
+		{
+			std::cout << tokenId << " ";
+		}
+		std::cout << "-> Target: " << samples[i].target << std::endl;
+	}
+
 	exit(1);
 	std::cout << "To be encoded: " << toBeEncoded << std::endl;
 	std::string decoded = tokenizer.decode(encoded);
