@@ -95,21 +95,4 @@ namespace MathUtils
 
 		return gradientMatrix;
 	}
-
-	inline void updateWeights(
-		std::vector<std::vector<float>>& weights,
-		const std::vector<std::vector<float>>& gradientMatrix,
-		float learningRate)
-	{
-		size_t N = weights.size();
-
-		for (size_t i = 0; i < N; i++)
-		{
-			for (size_t j = 0; j < weights[i].size(); j++)
-			{
-				weights[i][j] = weights[i][j] - gradientMatrix[i][j] * learningRate;
-			}
-		}
-	}
-
 }

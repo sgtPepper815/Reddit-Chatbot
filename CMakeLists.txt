@@ -9,11 +9,13 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_executable(RedditChatter
     "src/main.cpp"
     "src/tokenizer.cpp"
-    "src/tokenizer.cpp"
+    "src/dataset.cpp"
 
     "include/math_utils.h"
     "include/tokenizer.h"
-    "include/dataset.h" "include/pch.h" "src/dataset.cpp")
+    "include/dataset.h" 
+    "include/pch.h"  
+    "include/optimizer.h")
 
 if(MSVC)
     target_compile_options(RedditChatter PRIVATE /W4)

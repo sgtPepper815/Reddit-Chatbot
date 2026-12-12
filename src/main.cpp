@@ -3,6 +3,7 @@
 #include <math_utils.h>
 #include <tokenizer.h>
 #include <dataset.h>
+#include <optimizer.h>
 
 
 int main()
@@ -46,7 +47,6 @@ int main()
 		std::cout << "-> Target: " << samples[i].target << std::endl;
 	}
 
-	exit(1);
 	std::cout << "To be encoded: " << toBeEncoded << std::endl;
 	std::string decoded = tokenizer.decode(encoded);
 	std::cout << decoded << std::endl;
@@ -104,6 +104,7 @@ int main()
 
 	// LEARNING
 	float learningRate = 0.1f;
+	std::unique_ptr<Optimizer> optimizer = std::make_unique<SGD>(learningRate);
 
 	int iter = 1000;
 	while (iter > 0)
@@ -118,7 +119,7 @@ int main()
 			std::cout << "Loss: " << newLoss << std::endl;
 		}
 
-		MathUtils::updateWeights(weights, gradientMatrix, learningRate);
+		optimizer->step(weights, gradientMatrix);
 		iter--;
 	}
 	// /LEARNING
