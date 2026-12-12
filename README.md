@@ -16,7 +16,7 @@ The goal is to understand every step of how a language model works (tokenization
 
 Requirements: CMake ≥ 3.20 and a C++20 compiler (MSVC, GCC or Clang).
 
-Training data is not part of the repository. Before building, create `data/comments.txt` with one comment per line. The build copies the `data` folder next to the executable.
+No training data is included, because the licensing of scraped Reddit comments is unclear. Use your own text instead: before building, create data/comments.txt with one comment per line. Any plain text works, Reddit or not. The build copies the data folder next to the executable.
 
 ```bash
 cmake -S . -B build
