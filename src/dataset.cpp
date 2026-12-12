@@ -39,7 +39,7 @@ std::vector<TrainingSample> Dataset::createSamples(const std::vector<int>& encod
 	return samples;
 }
 
-std::vector<TrainingSample> Dataset::buildDataset(const std::vector<std::string>& comments, Tokenizer& tokenizer, size_t contextSize)
+std::vector<TrainingSample> Dataset::buildDataset(const std::vector<std::string>& comments, const Tokenizer& tokenizer, size_t contextSize)
 {
 	validateContextSize(contextSize);
 

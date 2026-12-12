@@ -13,7 +13,7 @@ namespace DataLoader
 
 		if (!file)
 		{
-			std::cout << "Cannot open data file!" << std::endl;
+			throw std::runtime_error("Could not open dataset: " + path);
 		}
 
 		while (std::getline(file, sentence))
@@ -21,8 +21,6 @@ namespace DataLoader
 			result.push_back(sentence);
 		}
 
-		file.close();
-
 		return result;
 	}
-};
+}
