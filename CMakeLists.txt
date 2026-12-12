@@ -33,3 +33,9 @@ add_custom_command(TARGET RedditChatter POST_BUILD
         "${CMAKE_CURRENT_SOURCE_DIR}/data"
         "$<TARGET_FILE_DIR:RedditChatter>/data"
 )
+
+option(ENABLE_CLANG_TIDY "Run clang-tidy while building" OFF)
+if(ENABLE_CLANG_TIDY)
+    find_program(CLANG_TIDY_EXE NAMES clang-tidy REQUIRED)
+    set_target_properties(RedditChatter PROPERTIES CXX_CLANG_TIDY "${CLANG_TIDY_EXE}")
+endif()

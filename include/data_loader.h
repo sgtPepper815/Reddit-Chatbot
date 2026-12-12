@@ -3,24 +3,22 @@
 
 namespace DataLoader
 {
-	inline std::vector<std::string> loadData(const std::string& path)
-	{
-		std::vector<std::string> result;
+inline std::vector<std::string> loadData(const std::string& path)
+{
+    std::vector<std::string> result;
+    std::string sentence;
+    std::ifstream file(path);
 
-		std::string sentence;
+    if (!file)
+    {
+        throw std::runtime_error("Could not open dataset: " + path);
+    }
 
-		std::ifstream file(path);
+    while (std::getline(file, sentence))
+    {
+        result.push_back(sentence);
+    }
 
-		if (!file)
-		{
-			throw std::runtime_error("Could not open dataset: " + path);
-		}
-
-		while (std::getline(file, sentence))
-		{
-			result.push_back(sentence);
-		}
-
-		return result;
-	}
+    return result;
 }
+} // namespace DataLoader
