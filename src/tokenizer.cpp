@@ -4,9 +4,9 @@
 #include <stdexcept>
 
 // Tokenizes the input text into a vector of strings, splitting on whitespace and punctuation.
-std::vector<std::string> Tokenizer::tokenize(const std::string& text)
+std::vector<std::string> Tokenizer::tokenize(const std::string& text) const
 {
-	std::vector<std::string> result;	
+	std::vector<std::string> result;
 	std::string temp = "";
 
 	for (auto& ch : text)
@@ -54,33 +54,21 @@ void Tokenizer::buildVocabulary(const std::vector<std::string>& comments)
 			addToken(token);
 }
 
-const std::vector<std::string> Tokenizer::getVocabulary() const
-{
-	return idToToken;
-}
-
-std::vector<int> Tokenizer::encode(const std::string& text)
+std::vector<int> Tokenizer::encode(const std::string& text) const
 {
 	std::vector<int> encodedTokens;
-	const auto tokenizedText = tokenize(text);
 
-	for (const auto& token : tokenizedText)
+	for (const auto& token : tokenize(text))
 	{
 		if (tokenToId.contains(token))
 		{
 			encodedTokens.push_back(tokenToId.at(token));
 		}
 		else
-		{	
-			if (!tokenToId.contains("<UNK>"))
-			{
-				throw std::runtime_error("Special tokens not initialized!");
-			}
-
-			encodedTokens.push_back(tokenToId.at("<UNK>"));
+		{
+			encodedTokens.push_back(SpecialTokens::UNK);
 		}
 	}
-
 	return encodedTokens;
 }
 

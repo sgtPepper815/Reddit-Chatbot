@@ -4,10 +4,6 @@
 
 namespace
 {
-	constexpr int BOS_ID = 2; // Begin of sequence token ID
-	constexpr int EOS_ID = 3; // End of sequence token ID
-	constexpr int PAD_ID = 0; // Padding token ID
-
 	void appendSamples(std::span<const int> tokens, size_t contextSize, std::vector<TrainingSample>& out)
 	{
 		for (size_t i = 0; i + contextSize < tokens.size(); i++)
@@ -55,10 +51,10 @@ std::vector<TrainingSample> Dataset::buildDataset(const std::vector<std::string>
 		const auto encoded = tokenizer.encode(comment);
 		
 		tokens.clear();
-		tokens.resize(contextSize - 1, PAD_ID); // add padding to the beginning of the sequence
-		tokens.push_back(BOS_ID);
+		tokens.resize(contextSize - 1, SpecialTokens::PAD); // add padding to the beginning of the sequence
+		tokens.push_back(SpecialTokens::BOS);
 		tokens.insert(tokens.end(), encoded.begin(), encoded.end());
-		tokens.push_back(EOS_ID);
+		tokens.push_back(SpecialTokens::EOS);
 		
 		appendSamples(tokens, contextSize, result);
 	}
