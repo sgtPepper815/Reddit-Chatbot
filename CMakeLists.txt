@@ -6,27 +6,28 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_executable(RedditChatter
-    "src/main.cpp"
+add_library(chatbot_core 
     "src/tokenizer.cpp"
     "src/dataset.cpp"
+)
 
-    "include/math_utils.h"
-    "include/tokenizer.h"
-    "include/dataset.h" 
-    "include/pch.h"  
-    "include/optimizer.h")
-
-if(MSVC)
-    target_compile_options(RedditChatter PRIVATE /W4)
-else()
-    # Gegenstück für GCC/Clang
-    target_compile_options(RedditChatter PRIVATE -Wall -Wextra -Wpedantic)
-endif()
-
-target_include_directories(RedditChatter PRIVATE
+target_include_directories(chatbot_core PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )
+
+add_executable(RedditChatter
+    "src/main.cpp"
+)
+
+target_link_libraries(RedditChatter PRIVATE chatbot_core)
+
+foreach(target chatbot_core RedditChatter)
+    if(MSVC)
+        target_compile_options(${target} PRIVATE /W4)
+    else()
+        target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+endforeach()
 
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/data")
     add_custom_command(TARGET RedditChatter POST_BUILD
@@ -43,3 +44,21 @@ if(ENABLE_CLANG_TIDY)
     find_program(CLANG_TIDY_EXE NAMES clang-tidy REQUIRED)
     set_target_properties(RedditChatter PROPERTIES CXX_CLANG_TIDY "${CLANG_TIDY_EXE}")
 endif()
+
+include(FetchContent)
+FetchContent_Declare(googletest
+    URL https://github.com/google/googletest/archive/refs/tags/v1.15.2.zip
+)
+set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)  # nötig unter MSVC
+FetchContent_MakeAvailable(googletest)
+
+enable_testing()
+add_executable(chatbot_tests 
+    "tests/tokenizer_tests.cpp"
+    "tests/dataset_tests.cpp"
+    "tests/math_tests.cpp"
+)
+target_link_libraries(chatbot_tests PRIVATE chatbot_core GTest::gtest_main)
+
+include(GoogleTest)
+gtest_discover_tests(chatbot_tests)

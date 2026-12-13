@@ -27,7 +27,7 @@ std::vector<std::string> Tokenizer::tokenize(const std::string& text) const
 				temp.clear();
 			}
 
-			result.push_back(std::string(1, ch));
+			result.emplace_back(1, ch);
 		}
 		else
 		{
