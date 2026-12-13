@@ -28,11 +28,15 @@ target_include_directories(RedditChatter PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )
 
-add_custom_command(TARGET RedditChatter POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "${CMAKE_CURRENT_SOURCE_DIR}/data"
-        "$<TARGET_FILE_DIR:RedditChatter>/data"
-)
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/data")
+    add_custom_command(TARGET RedditChatter POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${CMAKE_CURRENT_SOURCE_DIR}/data"
+            "$<TARGET_FILE_DIR:RedditChatter>/data"
+    )
+else()
+    message(WARNING "No data/ folder found. Create data/comments.txt before running RedditChatter.")
+endif()
 
 option(ENABLE_CLANG_TIDY "Run clang-tidy while building" OFF)
 if(ENABLE_CLANG_TIDY)
