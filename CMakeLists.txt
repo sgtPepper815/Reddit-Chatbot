@@ -9,6 +9,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_library(chatbot_core 
     "src/tokenizer.cpp"
     "src/dataset.cpp"
+    "src/matrix.cpp"
 )
 
 target_include_directories(chatbot_core PUBLIC
@@ -57,6 +58,7 @@ add_executable(chatbot_tests
     "tests/tokenizer_tests.cpp"
     "tests/dataset_tests.cpp"
     "tests/math_tests.cpp"
+    "tests/matrix_tests.cpp"
 )
 target_link_libraries(chatbot_tests PRIVATE chatbot_core GTest::gtest_main)
 

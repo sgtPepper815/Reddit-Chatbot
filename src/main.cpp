@@ -1,6 +1,7 @@
 #include <data_loader.h>
 #include <dataset.h>
 #include <math_utils.h>
+#include <matrix.h>
 #include <optimizer.h>
 #include <pch.h>
 #include <tokenizer.h>
@@ -55,12 +56,12 @@ void runChatbot()
 
     std::vector<std::vector<float>> embedding = {{0.2f, 0.5f}, {0.8f, -0.3f}, {-0.4f, 0.7f}, {0.1f, -0.6f}};
 
-    std::vector<std::vector<float>> weights = {
+    Matrix weights({
         {0.1f, 0.3f},  // I
         {0.4f, 0.2f},  // love
         {-0.5f, 0.1f}, // hate
         {0.2f, -0.4f}  // Reddit
-    };
+    });
 
     // EMBEDDING
     std::vector<int> tokenIDs = {0, 1, 3};
@@ -75,7 +76,7 @@ void runChatbot()
     // /EMBEDDING
 
     // LINEAR LAYER
-    std::vector<float> logits = MathUtils::linear(embedding[0], weights);
+    std::vector<float> logits = multiply(weights, embedding[0]);
     // /LINEAR LAYER
 
     // SOFTMAX
@@ -100,7 +101,7 @@ void runChatbot()
     int iter = 1000;
     while (iter > 0)
     {
-        auto newLogits = MathUtils::linear(embedding[0], weights);
+        auto newLogits = multiply(weights, embedding[0]);
         auto newProbabilities = MathUtils::softmax(newLogits);
         float newLoss = MathUtils::crossEntropy(newProbabilities, 1);
         auto gradientMatrix = MathUtils::generateGradientMatrix(embedding, weights, newLoss, 1);

@@ -1,25 +1,9 @@
 #pragma once
+#include "matrix.h"
 #include "pch.h"
 
 namespace MathUtils
 {
-// dot product
-inline std::vector<float> linear(const std::vector<float>& input, const std::vector<std::vector<float>>& weights)
-{
-    size_t N = weights.size();
-    std::vector<float> result;
-    result.resize(N);
-
-    for (size_t i = 0; i < N; i++)
-    {
-        for (size_t j = 0; j < weights[0].size(); j++)
-        {
-            result[i] += input[j] * weights[i][j];
-        }
-    }
-
-    return result;
-}
 
 inline std::vector<float> softmax(const std::vector<float>& logits)
 {
@@ -51,13 +35,13 @@ inline float crossEntropy(std::vector<float>& probabilities, int targetID)
     return L;
 }
 
-inline float getGradient(std::vector<std::vector<float>>& embedding, std::vector<std::vector<float>>& weights,
-                         float& weight, float loss, int targetID)
+inline float getGradient(std::vector<std::vector<float>>& embedding, Matrix& weights, float& weight, float loss,
+                         int targetID)
 {
     float originalWeight = weight;
     float epsilon = 0.001f;
     weight += epsilon;
-    auto newLogits = linear(embedding[0], weights);
+    auto newLogits = multiply(weights, embedding[0]);
     auto newProbabilities = softmax(newLogits);
     float newLoss = crossEntropy(newProbabilities, targetID);
     float gradient = (newLoss - loss) / epsilon;
@@ -66,25 +50,17 @@ inline float getGradient(std::vector<std::vector<float>>& embedding, std::vector
     return gradient;
 }
 
-inline std::vector<std::vector<float>> generateGradientMatrix(std::vector<std::vector<float>>& embedding,
-                                                              std::vector<std::vector<float>>& weights, float loss,
-                                                              int targetID)
+inline Matrix generateGradientMatrix(std::vector<std::vector<float>>& embedding, Matrix& weights, float loss,
+                                     int targetID)
 {
-    float gradient = 0;
-    std::vector<std::vector<float>> gradientMatrix;
+    Matrix gradientMatrix(weights.rows(), weights.columns());
 
-    for (auto& row : weights)
+    for (size_t i = 0; i < weights.rows(); i++)
     {
-        std::vector<float> gradientRow;
-
-        for (auto& weight : row)
+        for (size_t j = 0; j < weights.columns(); j++)
         {
-
-            gradient = getGradient(embedding, weights, weight, loss, targetID);
-            gradientRow.push_back(gradient);
+            gradientMatrix(i, j) = getGradient(embedding, weights, weights(i, j), loss, targetID);
         }
-
-        gradientMatrix.push_back(gradientRow);
     }
 
     return gradientMatrix;

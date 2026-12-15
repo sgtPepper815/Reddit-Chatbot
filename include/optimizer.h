@@ -1,7 +1,7 @@
 #pragma once
 #include "pch.h"
+#include "matrix.h"
 
-using Matrix = std::vector<std::vector<float>>;
 
 class Optimizer
 {
@@ -29,13 +29,12 @@ public:
     }
     void step(Matrix& weights, const Matrix& gradients) override
     {
-        size_t N = weights.size();
 
-        for (size_t i = 0; i < N; i++)
+        for (size_t i = 0; i < weights.rows(); i++)
         {
-            for (size_t j = 0; j < weights[i].size(); j++)
+            for (size_t j = 0; j < weights.columns(); j++)
             {
-                weights[i][j] = weights[i][j] - gradients[i][j] * mLearningRate;
+                weights(i, j) -= gradients(i,j) * mLearningRate;
             }
         }
     }
