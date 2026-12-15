@@ -5,7 +5,7 @@ class Matrix
 {
 public:
     Matrix(size_t rows, size_t columns, float initialValue = 0.0f);
-    Matrix(const std::vector<std::vector<float>>& values);
+    explicit Matrix(const std::vector<std::vector<float>>& values);
 
     size_t rows() const { return m_rows; }
     size_t columns() const { return m_columns; }
