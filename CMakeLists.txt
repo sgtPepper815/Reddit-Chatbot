@@ -10,6 +10,7 @@ add_library(chatbot_core
     "src/tokenizer.cpp"
     "src/dataset.cpp"
     "src/matrix.cpp"
+    "src/embedding.cpp"
 )
 
 target_include_directories(chatbot_core PUBLIC
@@ -50,7 +51,7 @@ include(FetchContent)
 FetchContent_Declare(googletest
     URL https://github.com/google/googletest/archive/refs/tags/v1.15.2.zip
 )
-set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)  # nötig unter MSVC
+set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)  # needed for MSVC
 FetchContent_MakeAvailable(googletest)
 
 enable_testing()
@@ -59,6 +60,7 @@ add_executable(chatbot_tests
     "tests/dataset_tests.cpp"
     "tests/math_tests.cpp"
     "tests/matrix_tests.cpp"
+    "tests/embedding_tests.cpp"
 )
 target_link_libraries(chatbot_tests PRIVATE chatbot_core GTest::gtest_main)
 

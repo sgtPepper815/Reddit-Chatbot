@@ -1,5 +1,6 @@
 #include <data_loader.h>
 #include <dataset.h>
+#include <embedding.h>
 #include <math_utils.h>
 #include <matrix.h>
 #include <optimizer.h>
@@ -25,6 +26,12 @@ void runChatbot()
     tokenizer.buildVocabulary(data);
     std::cout << "Vocabulary size: " << tokenizer.getVocabSize() << "\n";
 
+    const size_t embeddingDim = 16;
+    std::mt19937 rng(42);
+    const Matrix tokenEmbedding = Matrix::random(tokenizer.getVocabSize(), embeddingDim, -0.1f, 0.1f, rng);
+
+    std::cout << "Embedding: " << tokenEmbedding.rows() << " x " << tokenEmbedding.columns() << "\n";
+
     /*for (int i = 0; i < 100; ++i)
     {
         std::cout << "ID: " << i << " Token: " << tokenizer.idToToken[i] << std::endl;
@@ -34,9 +41,14 @@ void runChatbot()
     std::vector<int> encoded = tokenizer.encode(toBeEncoded);
 
     Dataset dataset;
-    auto samples = dataset.buildDataset(data, tokenizer, 4);
+    constexpr size_t contextSize = 4;
+    auto samples = dataset.buildDataset(data, tokenizer, contextSize);
 
-    std::cout << samples.size() << "\n";
+    const auto contextEmbedding = embedContext(tokenEmbedding, samples[0].input);
+
+    std::cout << "Context embedding size: " << contextEmbedding.size() << "\n";
+
+    std::cout << "Samples size: " << samples.size() << "\n";
 
     for (int i = 0; i < 10; ++i)
     {
