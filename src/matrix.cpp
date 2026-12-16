@@ -30,7 +30,28 @@ Matrix::Matrix(const std::vector<std::vector<float>>& values)
     }
 }
 
-std::vector<float> multiply(const Matrix& matrix, const std::vector<float>& vec)
+Matrix Matrix::random(size_t rows, size_t columns, float min, float max, std::mt19937& rng)
+{
+    if (min > max)
+    {
+        throw std::invalid_argument("Max must be greater than min!");
+    }
+
+    std::uniform_real_distribution<float> dist(min, max);
+    Matrix result(rows, columns);
+
+    for (size_t i = 0; i < result.rows(); i++)
+    {
+        for (size_t j = 0; j < result.columns(); j++)
+        {
+            result(i, j) = dist(rng);
+        }
+    }
+
+    return result;
+}
+
+std::vector<float> multiply(const Matrix& matrix, std::span<const float> vec)
 {
     if (vec.size() != matrix.columns())
     {

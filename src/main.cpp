@@ -54,7 +54,7 @@ void runChatbot()
 
     const std::vector<const char*> vocabulary = {"I", "love", "hate", "Reddit"};
 
-    std::vector<std::vector<float>> embedding = {{0.2f, 0.5f}, {0.8f, -0.3f}, {-0.4f, 0.7f}, {0.1f, -0.6f}};
+    const Matrix embedding({{0.2f, 0.5f}, {0.8f, -0.3f}, {-0.4f, 0.7f}, {0.1f, -0.6f}});
 
     Matrix weights({
         {0.1f, 0.3f},  // I
@@ -65,18 +65,10 @@ void runChatbot()
 
     // EMBEDDING
     std::vector<int> tokenIDs = {0, 1, 3};
-    std::vector<std::vector<float>> result;
-
-    for (int& id : tokenIDs)
-    {
-        result.push_back(embedding[id]);
-
-        std::cout << vocabulary[id] << " ";
-    }
     // /EMBEDDING
 
     // LINEAR LAYER
-    std::vector<float> logits = multiply(weights, embedding[0]);
+    std::vector<float> logits = multiply(weights, embedding.row(0));
     // /LINEAR LAYER
 
     // SOFTMAX
@@ -101,10 +93,10 @@ void runChatbot()
     int iter = 1000;
     while (iter > 0)
     {
-        auto newLogits = multiply(weights, embedding[0]);
+        auto newLogits = multiply(weights, embedding.row(0));
         auto newProbabilities = MathUtils::softmax(newLogits);
         float newLoss = MathUtils::crossEntropy(newProbabilities, 1);
-        auto gradientMatrix = MathUtils::generateGradientMatrix(embedding, weights, newLoss, 1);
+        auto gradientMatrix = MathUtils::generateGradientMatrix(embedding.row(0), weights, newLoss, 1);
 
         if (iter % 100 == 0)
         {

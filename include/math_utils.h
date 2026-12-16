@@ -35,13 +35,13 @@ inline float crossEntropy(std::vector<float>& probabilities, int targetID)
     return L;
 }
 
-inline float getGradient(std::vector<std::vector<float>>& embedding, Matrix& weights, float& weight, float loss,
+inline float getGradient(std::span<const float> input, Matrix& weights, float& weight, float loss,
                          int targetID)
 {
     float originalWeight = weight;
     float epsilon = 0.001f;
     weight += epsilon;
-    auto newLogits = multiply(weights, embedding[0]);
+    auto newLogits = multiply(weights, input);
     auto newProbabilities = softmax(newLogits);
     float newLoss = crossEntropy(newProbabilities, targetID);
     float gradient = (newLoss - loss) / epsilon;
@@ -50,7 +50,7 @@ inline float getGradient(std::vector<std::vector<float>>& embedding, Matrix& wei
     return gradient;
 }
 
-inline Matrix generateGradientMatrix(std::vector<std::vector<float>>& embedding, Matrix& weights, float loss,
+inline Matrix generateGradientMatrix(std::span<const float> input, Matrix& weights, float loss,
                                      int targetID)
 {
     Matrix gradientMatrix(weights.rows(), weights.columns());
@@ -59,7 +59,7 @@ inline Matrix generateGradientMatrix(std::vector<std::vector<float>>& embedding,
     {
         for (size_t j = 0; j < weights.columns(); j++)
         {
-            gradientMatrix(i, j) = getGradient(embedding, weights, weights(i, j), loss, targetID);
+            gradientMatrix(i, j) = getGradient(input, weights, weights(i, j), loss, targetID);
         }
     }
 
