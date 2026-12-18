@@ -6,6 +6,7 @@
 #include <optimizer.h>
 #include <pch.h>
 #include <tokenizer.h>
+#include <linear.h>
 
 namespace
 {
@@ -45,6 +46,12 @@ void runChatbot()
     auto samples = dataset.buildDataset(data, tokenizer, contextSize);
 
     const auto contextEmbedding = embedContext(tokenEmbedding, samples[0].input);
+
+    constexpr size_t hiddenSize = 64;
+    Linear hiddenLayer(contextSize * embeddingDim, hiddenSize, rng);
+
+    const auto hiddenOutput = hiddenLayer.forward(contextEmbedding);
+    std::cout << "Hidden layer output size: " << hiddenOutput.size() << "\n";
 
     std::cout << "Context embedding size: " << contextEmbedding.size() << "\n";
 

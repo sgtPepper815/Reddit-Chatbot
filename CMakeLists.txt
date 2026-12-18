@@ -11,6 +11,7 @@ add_library(chatbot_core
     "src/dataset.cpp"
     "src/matrix.cpp"
     "src/embedding.cpp"
+    "src/linear.cpp"
 )
 
 target_include_directories(chatbot_core PUBLIC
