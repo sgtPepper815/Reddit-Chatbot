@@ -5,6 +5,14 @@ Linear::Linear(size_t inputSize, size_t outputSize, std::mt19937& rng)
 {
 }
 
+Linear::Linear(Matrix weights, std::vector<float> bias) : m_weights(std::move(weights)), m_bias(std::move(bias))
+{
+    if (m_bias.size() != m_weights.rows())
+    {
+        throw std::invalid_argument("Bias size must match the number of output neurons");
+    }
+}
+
 std::vector<float> Linear::forward(std::span<const float> input) const
 {
     std::vector<float> result = multiply(m_weights, input);

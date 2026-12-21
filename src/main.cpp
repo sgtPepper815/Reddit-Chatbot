@@ -33,22 +33,18 @@ void runChatbot()
 
     std::cout << "Embedding: " << tokenEmbedding.rows() << " x " << tokenEmbedding.columns() << "\n";
 
-    /*for (int i = 0; i < 100; ++i)
-    {
-        std::cout << "ID: " << i << " Token: " << tokenizer.idToToken[i] << std::endl;
-    }*/
     // /TOKENIZE
     const std::string toBeEncoded = "hermanmo me no gustas tu.";
     std::vector<int> encoded = tokenizer.encode(toBeEncoded);
 
     Dataset dataset;
-    constexpr size_t contextSize = 4;
-    auto samples = dataset.buildDataset(data, tokenizer, contextSize);
+    constexpr size_t c_contextSize = 4;
+    auto samples = dataset.buildDataset(data, tokenizer, c_contextSize);
 
     const auto contextEmbedding = embedContext(tokenEmbedding, samples[0].input);
 
-    constexpr size_t hiddenSize = 64;
-    Linear hiddenLayer(contextSize * embeddingDim, hiddenSize, rng);
+    constexpr size_t c_hiddenSize = 64;
+    Linear hiddenLayer(c_contextSize * embeddingDim, c_hiddenSize, rng);
 
     const auto hiddenOutput = hiddenLayer.forward(contextEmbedding);
     std::cout << "Hidden layer output size: " << hiddenOutput.size() << "\n";

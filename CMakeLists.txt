@@ -62,6 +62,7 @@ add_executable(chatbot_tests
     "tests/math_tests.cpp"
     "tests/matrix_tests.cpp"
     "tests/embedding_tests.cpp"
+    "tests/linear_tests.cpp"
 )
 target_link_libraries(chatbot_tests PRIVATE chatbot_core GTest::gtest_main)
 

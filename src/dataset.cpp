@@ -4,6 +4,7 @@
 
 namespace
 {
+	// Appends training samples to the output vector based on the provided tokens and context size.
 	void appendSamples(std::span<const int> tokens, size_t contextSize, std::vector<TrainingSample>& out)
 	{
 		for (size_t i = 0; i + contextSize < tokens.size(); i++)

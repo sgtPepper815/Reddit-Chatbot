@@ -3,6 +3,7 @@
 
 namespace DataLoader
 {
+// Load data from a text file, each line is considered a separate sentence
 inline std::vector<std::string> loadData(const std::string& path)
 {
     std::vector<std::string> result;
