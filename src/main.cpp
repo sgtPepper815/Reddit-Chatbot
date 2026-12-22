@@ -46,7 +46,9 @@ void runChatbot()
     constexpr size_t c_hiddenSize = 64;
     Linear hiddenLayer(c_contextSize * embeddingDim, c_hiddenSize, rng);
 
+    // hiddenOutput = W * input + bias
     const auto hiddenOutput = hiddenLayer.forward(contextEmbedding);
+    const auto activatedOutput = MathUtils::relu(hiddenOutput);
     std::cout << "Hidden layer output size: " << hiddenOutput.size() << "\n";
 
     std::cout << "Context embedding size: " << contextEmbedding.size() << "\n";

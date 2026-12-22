@@ -2,6 +2,8 @@
 #include "matrix.h"
 #include "pch.h"
 
+#include <algorithm>
+
 namespace MathUtils
 {
 
@@ -35,8 +37,7 @@ inline float crossEntropy(std::vector<float>& probabilities, int targetID)
     return L;
 }
 
-inline float getGradient(std::span<const float> input, Matrix& weights, float& weight, float loss,
-                         int targetID)
+inline float getGradient(std::span<const float> input, Matrix& weights, float& weight, float loss, int targetID)
 {
     float originalWeight = weight;
     float epsilon = 0.001f;
@@ -50,8 +51,7 @@ inline float getGradient(std::span<const float> input, Matrix& weights, float& w
     return gradient;
 }
 
-inline Matrix generateGradientMatrix(std::span<const float> input, Matrix& weights, float loss,
-                                     int targetID)
+inline Matrix generateGradientMatrix(std::span<const float> input, Matrix& weights, float loss, int targetID)
 {
     Matrix gradientMatrix(weights.rows(), weights.columns());
 
@@ -64,5 +64,19 @@ inline Matrix generateGradientMatrix(std::span<const float> input, Matrix& weigh
     }
 
     return gradientMatrix;
+}
+
+// if negative -> 0, else keep
+std::vector<float> relu(std::span<const float> input)
+{
+    std::vector<float> result;
+    result.reserve(input.size());
+
+    for (auto& in : input)
+    {
+        result.push_back(std::max(0.0f, in));
+    }
+
+    return result;
 }
 } // namespace MathUtils

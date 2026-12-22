@@ -16,3 +16,24 @@ TEST(MathTests, ProbabilitiesSumToOne)
 
     EXPECT_NEAR(result, 1.0f, 1e-6f);
 }
+
+TEST(MathTests, ReluTest)
+{
+    const std::vector<float> input = {-1.5f, 5.0f, -13.0f, 0.0f};
+
+    std::vector<float> result = MathUtils::relu(input);
+
+    EXPECT_EQ(result[0], 0.0f);
+    EXPECT_EQ(result[1], 5.0f);
+    EXPECT_EQ(result[2], 0.0f);
+    EXPECT_EQ(result[3], 0.0f);
+}
+
+TEST(MathTests, ReluEmptyInputTest)
+{
+    const std::vector<float> input = {};
+
+    std::vector<float> result = MathUtils::relu(input);
+
+    EXPECT_TRUE(result.empty());
+}
