@@ -49,80 +49,43 @@ void runChatbot()
     // hiddenOutput = W * input + bias
     const auto hiddenOutput = hiddenLayer.forward(contextEmbedding);
     const auto activatedOutput = MathUtils::relu(hiddenOutput);
+
+    Linear outputLayer(c_hiddenSize, tokenizer.getVocabSize(), rng);
+    const auto logits = outputLayer.forward(activatedOutput);
+
     std::cout << "Hidden layer output size: " << hiddenOutput.size() << "\n";
+    std::cout << "Logits vector size: " << logits.size() << "\n";
 
-    std::cout << "Context embedding size: " << contextEmbedding.size() << "\n";
+    std::vector<float> probabilities = MathUtils::softmax(logits);
 
-    std::cout << "Samples size: " << samples.size() << "\n";
-
-    for (int i = 0; i < 10; ++i)
+    // sanity check
+    float all = 0;
+    for (auto& prob : probabilities)
     {
-        std::cout << "Sample " << i << ": ";
-        for (int tokenId : samples[i].input)
-        {
-            std::cout << tokenId << " ";
-        }
-        std::cout << "-> Target: " << samples[i].target << "\n";
+        all += prob;
     }
+    std::cout << all << "\n";
 
-    std::cout << "To be encoded: " << toBeEncoded << "\n";
-    std::string decoded = tokenizer.decode(encoded);
-    std::cout << decoded << "\n";
+    TrainingSample first = samples[0];
 
-    const std::vector<const char*> vocabulary = {"I", "love", "hate", "Reddit"};
+    float loss = MathUtils::crossEntropy(probabilities, first.target);
 
-    const Matrix embedding({{0.2f, 0.5f}, {0.8f, -0.3f}, {-0.4f, 0.7f}, {0.1f, -0.6f}});
-
-    Matrix weights({
-        {0.1f, 0.3f},  // I
-        {0.4f, 0.2f},  // love
-        {-0.5f, 0.1f}, // hate
-        {0.2f, -0.4f}  // Reddit
-    });
+    std::cout << "Probability: " << probabilities[first.target] << "\n";
+    std::cout << "Loss: " << loss << "\n";
 
     // EMBEDDING
-    std::vector<int> tokenIDs = {0, 1, 3};
     // /EMBEDDING
 
     // LINEAR LAYER
-    std::vector<float> logits = multiply(weights, embedding.row(0));
     // /LINEAR LAYER
 
     // SOFTMAX
-    std::vector<float> probabilities = MathUtils::softmax(logits);
-
-    for (auto& prob : probabilities)
-    {
-        std::cout << "prob: " << prob << "\n";
-    }
     // /SOFTMAX
 
     // LOSS
-    float loss = MathUtils::crossEntropy(probabilities, 1);
-
-    std::cout << "loss: " << loss << "\n";
     // /LOSS
 
     // LEARNING
-    float learningRate = 0.1f;
-    std::unique_ptr<Optimizer> optimizer = std::make_unique<SGD>(learningRate);
-
-    int iter = 1000;
-    while (iter > 0)
-    {
-        auto newLogits = multiply(weights, embedding.row(0));
-        auto newProbabilities = MathUtils::softmax(newLogits);
-        float newLoss = MathUtils::crossEntropy(newProbabilities, 1);
-        auto gradientMatrix = MathUtils::generateGradientMatrix(embedding.row(0), weights, newLoss, 1);
-
-        if (iter % 100 == 0)
-        {
-            std::cout << "Loss: " << newLoss << "\n";
-        }
-
-        optimizer->step(weights, gradientMatrix);
-        iter--;
-    }
     // /LEARNING
 }
 
